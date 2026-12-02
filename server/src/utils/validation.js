@@ -10,6 +10,7 @@ export class ValidationError extends Error
     {
         super(message);
         this.code = code;
+        this.status = 400; // read by errorHandler: bad input is the client's error, not a 500
     }
 }
 export function assertNonEmpty(value, fieldName, code) 
