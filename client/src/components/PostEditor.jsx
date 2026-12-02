@@ -1,7 +1,7 @@
 // client/src/components/PostEditor.jsx — full, updated
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getToken, getUser } from "../lib/auth";
+import { getToken, signOut } from "../lib/auth";
 const STATES = { IDLE: "idle", EDITING: "editing", PUBLISHING: "publishing" };
 
 export function PostEditor() {
@@ -20,10 +20,17 @@ export function PostEditor() {
                     "Content-Type": "application/json",
                     Authorization: `Bearer ${getToken()}`,
                 },
-                // authorId added here: without it every publish attempt fails
-                // server-side (see the auth.js note above).
-                body: JSON.stringify({ title, body, authorId: getUser()?.id }),
+                // No authorId: the server takes the author from the verified
+                // token (requireAuth), never from the request body.
+                body: JSON.stringify({ title, body }),
             });
+            if (response.status === 401) {
+                // Expired or invalid token: the stored session is useless,
+                // so drop it and send the user to sign in again.
+                signOut();
+                navigate("/login");
+                return;
+            }
             if (!response.ok) {
                 const { error } = await response.json();
                 setErrorMessage(error.message);
@@ -68,8 +75,7 @@ export function PostEditor() {
                         value={body}
                         onChange={(e) => { setBody(e.target.value); setStatus(STATES.EDITING); }}
                         rows={10}
-                        className="mt-1 block w-full rounded border-gray-
-                        300 shadow-sm"
+                        className="mt-1 block w-full rounded border-gray-300 shadow-sm"
                     />
                 </div>
                 {errorMessage && (

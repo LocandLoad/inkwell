@@ -28,3 +28,8 @@ export function getUser() {
 export function clearUser() {
     localStorage.removeItem(USER_KEY);
 }
+// Signing out means forgetting both the token and the cached user.
+export function signOut() {
+    clearToken();
+    clearUser();
+}
